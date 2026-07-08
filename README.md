@@ -1,596 +1,501 @@
-# Adaptive RAG - Agentic AI Chatbot
+<div align="center">
 
-[![Python 3.9+](https://img.shields.io/badge/Python-3.9+-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Latest-green.svg)](https://fastapi.tiangolo.com/)
-[![LangGraph](https://img.shields.io/badge/LangGraph-0.5.4-orange.svg)](https://python.langchain.com/langgraph/)
-[![Qdrant](https://img.shields.io/badge/Qdrant-VectorDB-purple.svg)](https://qdrant.tech/)
+# 🚀 Adaptive RAG – Agentic AI Chatbot
 
-## 📋 Overview
+![Python](https://img.shields.io/badge/Python-3.9+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-Agentic_AI-orange?style=for-the-badge)
+![LangChain](https://img.shields.io/badge/LangChain-LLM_Framework-blue?style=for-the-badge)
+![Qdrant](https://img.shields.io/badge/Qdrant-Vector_Database-purple?style=for-the-badge)
 
-**Adaptive RAG** is an intelligent, end-to-end Retrieval-Augmented Generation (RAG) system powered by agentic AI architecture. It combines dynamic query routing, intelligent document retrieval, and advanced LLM capabilities to provide accurate, context-aware answers to user queries.
+### Intelligent Agentic Retrieval-Augmented Generation (RAG) Chatbot using LangGraph, FastAPI and Qdrant
 
-The system intelligently adapts its retrieval strategy based on query type, utilizing indexed documents, general knowledge, or real-time web search to generate comprehensive responses. Built with a modular architecture using LangGraph for workflow orchestration and multiple storage backends for scalability.
-
----
-
-## 🎯 Key Features
-
-### 🧠 Intelligent Query Routing
-- **Adaptive Classification**: Automatically routes queries to the most appropriate processing pipeline
-- **Three Query Types**:
-  - **Index**: Queries answerable from uploaded documents
-  - **General**: Queries answerable with general knowledge
-  - **Search**: Queries requiring real-time web search
-
-### 📚 Advanced RAG Pipeline
-- **Document Processing**: Intelligent chunking and embedding of documents
-- **Vector Search**: Fast similarity-based retrieval using Qdrant
-- **Relevance Grading**: Automatic evaluation of retrieved documents
-- **Query Rewriting**: Optimizes queries for better retrieval results
-
-### 🤖 Agentic AI Architecture
-- **Multi-Agent System**: Specialized agents for different tasks
-- **ReAct Framework**: Reasoning and Acting pattern for intelligent decision-making
-- **Tool Integration**: Seamless integration with retrieval tools and web search
-
-### 💾 State Management
-- **MongoDB Backend**: Persistent chat history and session management
-- **Session Tracking**: Individual conversation contexts per user
-- **Memory Management**: Full conversation context retention
-
-### 🎨 User Interface
-- **Streamlit Web App**: Interactive chat interface with document upload
-- **File Support**: PDF and TXT document uploads
-- **Real-time Feedback**: Live chat with instant responses
-
-### ⚡ API-First Architecture
-- **FastAPI Backend**: High-performance REST API
-- **Async Operations**: Non-blocking database and API calls
-- **RESTful Endpoints**: Well-defined API contracts
+</div>
 
 ---
 
-## 🏗️ Architecture
+# 📌 Project Overview
 
-### System Components
+Adaptive RAG is an intelligent Retrieval-Augmented Generation (RAG) chatbot that combines Large Language Models, vector databases, and agentic workflows to answer user queries accurately and efficiently.
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                         User Interface                          │
-│  ┌──────────────��───────────────────────────────────────��───┐  │
-│  │  Streamlit Web Application                               │  │
-│  │  • Chat Interface                                        │  │
-│  │  • Document Upload (PDF, TXT)                            │  │
-│  │  • Session Management                                    │  │
-│  └──────────────────────────────────────────────────────────��  │
-└───────────────────────────────────────────��─────────────────────┘
-                            ↓
-┌────────────────────────────────────────────────��────────────────┐
-│                       FastAPI Backend                           │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │  REST API Endpoints                                      │  │
-│  │  • POST /rag/query                                       │  │
-│  │  • POST /rag/documents/upload                            │  │
-│  └──────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────────┘
-                            ↓
-┌─────────────────────────────────────────────────────────────────┐
-│                    LangGraph Orchestration                      │
-│  ┌─────────┐  ┌──────────┐  ┌─────────┐  ┌──────────┐         │
-│  │ Query   │→ │ Classify │→ │ Router  │→ │ Pipeline │         │
-│  │ Analyze │  │ Query    │  │ Output  │  │ Exec     │         │
-│  └─────────┘  └──────────┘  └───��─────┘  └──────────┘         │
-└─────────────────────────────────────────────────────────────────┘
-                            ↓
-        ┌───────��──────────┬────────────────��─┬────────────────┐
-        ↓                  ↓                  ↓                ↓
-   ┌─────────┐       ┌──────────┐      ┌────────────┐   ┌──────────┐
-   │ Retriever│      │ General  │      │ Web Search │   │ Response │
-   │ (Index)  │      │ LLM      │      │ (Tavily)   │   │ Generator│
-   └─────────┘       └──────────┘      └────────────┘   └──────────┘
-        ↓                  ↓                  ↓                ↓
-        └──────────────────┬──────────────────┬────────────────┘
-                           ↓
-            ┌─────────────────────────────────┐
-            │   Response to User               │
-            └─────────────────────────────────┘
-```
+Unlike traditional RAG systems that always follow a fixed retrieval pipeline, this project dynamically determines the best strategy for answering each query. Depending on the user's request, the system can retrieve information from uploaded documents, answer using general LLM knowledge, or perform real-time web search.
 
-### Graph Nodes
-
-1. **query_analysis**: Analyzes and classifies incoming queries
-2. **retriever**: Retrieves relevant documents from vector store
-3. **grade**: Evaluates relevance of retrieved documents
-4. **rewrite**: Optimizes query for better retrieval results
-5. **generate**: Generates final response from context
-6. **web_search**: Performs real-time web search when needed
-7. **general_llm**: Provides general knowledge answers
+The complete workflow is orchestrated using **LangGraph**, enabling multiple AI agents to collaborate during query processing.
 
 ---
 
-## 📦 Project Structure
+# 🎯 Project Objectives
+
+- Build an intelligent Agentic RAG system.
+- Implement adaptive query routing.
+- Enable semantic document retrieval using vector embeddings.
+- Integrate real-time web search for dynamic information.
+- Maintain conversation history using MongoDB.
+- Provide an interactive web interface for document-based question answering.
+
+---
+
+# ✨ Key Features
+
+## 🧠 Intelligent Query Routing
+
+The chatbot automatically identifies the most suitable processing pipeline based on the user's query.
+
+Supported query categories include:
+
+- Document-based Questions
+- General Knowledge Questions
+- Real-Time Web Search Queries
+
+---
+
+## 📄 Document Understanding
+
+- PDF Upload Support
+- Text File Upload
+- Automatic Document Chunking
+- Embedding Generation
+- Semantic Search
+
+---
+
+## 🔍 Vector Retrieval
+
+The project uses **Qdrant Vector Database** for storing document embeddings and retrieving relevant information using similarity search.
+
+Features include:
+
+- High-speed vector search
+- Embedding storage
+- Semantic retrieval
+- Context-aware document lookup
+
+---
+
+## 🤖 Agentic Workflow
+
+The chatbot is built using **LangGraph**, allowing multiple specialized agents to collaborate during query execution.
+
+Agents perform tasks such as:
+
+- Query Analysis
+- Query Classification
+- Document Retrieval
+- Relevance Checking
+- Query Rewriting
+- Response Generation
+- Web Search
+
+---
+
+## 💬 Conversation Memory
+
+The application maintains conversation history using MongoDB, enabling context-aware interactions across multiple user sessions.
+
+---
+
+## 🌐 Web Interface
+
+The project provides an interactive interface where users can:
+
+- Upload documents
+- Start conversations
+- Ask document-related questions
+- Receive AI-generated responses
+
+---
+
+# ⚙️ System Workflow
+
+```text
+                 User Query
+                      │
+                      ▼
+             Query Analysis Agent
+                      │
+                      ▼
+          Intelligent Query Classification
+          ┌────────────┼────────────┐
+          │            │            │
+          ▼            ▼            ▼
+    Document      General LLM   Web Search
+     Retrieval      Response      Agent
+          │            │            │
+          └────────────┼────────────┘
+                       ▼
+              Response Generation
+                       │
+                       ▼
+                 Final AI Response
+```
+
+---
+
+# 🏗️ Architecture
+
+The overall system consists of the following components.
 
 ```
-AdaptiveRag/
-├── src/                              # Main source code
-│   ��── main.py                       # FastAPI application entry point
-│   ├── api/                          # API routes and endpoints
-│   │   └── routes.py                 # RAG query and document upload endpoints
-│   ├── config/                       # Configuration management
-│   │   ├── settings.py               # Application settings
-│   │   └── prompts.yaml              # LLM prompts and system messages
-│   ├── core/                         # Core utilities
-│   │   ├── config.py                 # Core configuration
-│   │   └── logger.py                 # Logging setup
-│   ├── db/                           # Database layer
-│   │   └── mongo_client.py           # MongoDB client initialization
-│   ├── llms/                         # Language model integrations
-│   │   └── openai.py                 # OpenAI ChatGPT-4o initialization
-│   ├── memory/                       # Chat memory management
-│   │   ├── chat_history_mongo.py     # MongoDB-backed chat history
-│   │   └── chathistory_in_memory.py  # In-memory chat history (fallback)
-│   ├── models/                       # Data models and schemas
-│   │   ├── state.py                  # Graph state definition
-│   │   ├── query_request.py          # Query request schema
-│   │   ├── grade.py                  # Relevance grade model
-│   │   ├── route_identifier.py       # Route classification model
-│   │   └── verification_result.py    # Answer verification model
-│   ├── rag/                          # RAG pipeline implementation
-│   │   ├── graph_builder.py          # LangGraph workflow construction
-│   │   ├── nodes.py                  # Graph node implementations
-│   │   ├── retriever_setup.py        # Vector store and retriever setup
-│   │   ├── document_upload.py        # Document processing and upload
-│   │   └── reAct_agent.py            # ReAct agent setup
-│   └── tools/                        # Utility tools and functions
-│       ├── common_tools.py           # Shared utility functions
-│       └── graph_tools.py            # Graph routing and decision tools
+User
+ │
+ ▼
+Streamlit Interface
+ │
+ ▼
+FastAPI Backend
+ │
+ ▼
+LangGraph Workflow
+ │
+ ├── Query Analyzer
+ ├── Query Router
+ ├── Retriever
+ ├── Relevance Grader
+ ├── Query Rewriter
+ ├── Web Search
+ └── Response Generator
+ │
+ ▼
+Large Language Model
+ │
+ ▼
+Final Response
+```
+
+---
+
+# 🧩 Core Components
+
+| Component | Purpose |
+|------------|---------|
+| Streamlit | User Interface |
+| FastAPI | Backend API |
+| LangGraph | Workflow Orchestration |
+| LangChain | LLM Framework |
+| OpenAI | Language Model |
+| Qdrant | Vector Database |
+| MongoDB | Chat History Storage |
+| Tavily | Real-Time Web Search |
+
+---
+
+# 📚 Adaptive Query Pipeline
+
+The chatbot intelligently chooses one of the following execution paths.
+
+### 📄 Document Retrieval
+
+Used when the answer exists inside uploaded documents.
+
+```
+User Query
+     │
+Retriever
+     │
+Vector Search
+     │
+Relevant Documents
+     │
+LLM
+     │
+Answer
+```
+
+---
+
+### 🌍 Web Search
+
+Used for recent or external information.
+
+```
+User Query
+     │
+Web Search
+     │
+Retrieved Results
+     │
+LLM
+     │
+Answer
+```
+
+---
+
+### 🧠 General Knowledge
+
+Used for questions that do not require document retrieval or web search.
+
+```
+User Query
+     │
+General LLM
+     │
+Answer
+```
+
+---
+
+# 🚀 Main Capabilities
+
+- Adaptive Retrieval-Augmented Generation
+- Agentic AI Workflow
+- Semantic Search
+- Document Question Answering
+- Multi-Agent Collaboration
+- Query Optimization
+- Response Verification
+- Chat History Management
+- REST API Integration
+- Interactive Web Interface
+
+---
+
+# 📂 Project Structure
+
+```text
+Adaptive-RAG/
 │
-├── streamlit_app/                    # Streamlit web application
-│   ├── home.py                       # Authentication and login page
-│   ├── pages/                        # Multi-page application
-│   │   └── chat.py                   # Chat interface and document upload
-│   └── utils/                        # Streamlit utilities
-│       └── api_client.py             # Backend API client
+├── src/
+│   ├── api/
+│   ├── config/
+│   ├── core/
+│   ├── db/
+│   ├── llms/
+│   ├── memory/
+│   ├── models/
+│   ├── rag/
+│   ├── tools/
+│   └── main.py
 │
-├── README.md                         # This file
-├── requirements.txt                  # Python dependencies
-├── CODE_STYLE_GUIDE.md               # Code formatting standards
-├── QUICK_REFERENCE.md                # Quick reference guide
-├── README_FORMATTING.md              # Formatting documentation
-├── VERIFICATION_CHECKLIST.md         # QA verification checklist
-├── FORMATTING_SUMMARY.md             # Summary of code formatting
-└── DOCUMENTATION_INDEX.md            # Documentation navigation index
+├── streamlit_app/
+│   ├── pages/
+│   ├── utils/
+│   └── home.py
+│
+├── requirements.txt
+├── README.md
+└── documentation files
 ```
 
 ---
 
-## 🔌 API Endpoints
+# 🛠️ Technologies Used
 
-### Base URL
-```
-http://localhost:8000
-```
-
-### 1. Query Endpoint
-**Process a RAG query and get intelligent response**
-
-```http
-POST /rag/query
-Content-Type: application/json
-
-{
-  "query": "What is the main topic of the document?",
-  "session_id": "user_session_123"
-}
-```
-
-**Response:**
-```json
-{
-  "result": {
-    "type": "ai",
-    "content": "Based on the document, the main topic is..."
-  }
-}
-```
-
-**Parameters:**
-- `query` (string, required): User's question or query
-- `session_id` (string, required): Unique session identifier for conversation tracking
-
-**Status Codes:**
-- `200`: Success
-- `400`: Invalid request format
-- `500`: Server error
+| Category | Technology |
+|-----------|------------|
+| Programming Language | Python |
+| Backend Framework | FastAPI |
+| Frontend | Streamlit |
+| LLM Framework | LangChain |
+| Workflow Engine | LangGraph |
+| Vector Database | Qdrant |
+| Database | MongoDB |
+| LLM | OpenAI GPT Models |
+| Web Search | Tavily Search |
+| Data Validation | Pydantic |
 
 ---
 
-### 2. Document Upload Endpoint
-**Upload documents for RAG indexing**
+# 🧠 LangGraph Workflow
 
-```http
+The complete RAG pipeline is implemented using LangGraph where every task is handled by an individual node.
+
+### Workflow Nodes
+
+| Node | Purpose |
+|------|---------|
+| Query Analysis | Understands the user query |
+| Query Classification | Determines query type |
+| Retriever | Retrieves relevant document chunks |
+| Relevance Grader | Filters irrelevant documents |
+| Query Rewriter | Improves retrieval quality |
+| Web Search | Retrieves live information |
+| Response Generator | Produces the final answer |
+
+---
+
+# 🔄 Query Routing Logic
+
+The chatbot first determines the category of every user query.
+
+### 📄 Index Route
+
+Selected when information exists inside uploaded documents.
+
+```
+User Query
+      │
+      ▼
+Vector Search
+      │
+Relevant Documents
+      │
+      ▼
+LLM Response
+```
+
+---
+
+### 🧠 General Route
+
+Used for questions that can be answered without retrieval.
+
+```
+User Query
+      │
+General LLM
+      │
+Answer
+```
+
+---
+
+### 🌍 Search Route
+
+Used for questions requiring recent or external information.
+
+```
+User Query
+      │
+Tavily Search
+      │
+Search Results
+      │
+LLM
+      │
+Answer
+```
+
+---
+
+# 💾 Document Processing Pipeline
+
+Uploaded documents go through multiple processing stages before becoming searchable.
+
+```
+PDF / TXT
+     │
+     ▼
+Document Loader
+     │
+     ▼
+Text Chunking
+     │
+     ▼
+Embedding Generation
+     │
+     ▼
+Qdrant Vector Store
+     │
+     ▼
+Semantic Retrieval
+```
+
+---
+
+# 📑 Supported File Formats
+
+- PDF
+- TXT
+
+---
+
+# 📊 API Overview
+
+The backend exposes REST APIs for interacting with the chatbot.
+
+### Document Upload
+
+```
 POST /rag/documents/upload
-X-Description: Brief description of the document
-
-Form Data:
-- file: <PDF or TXT file>
 ```
 
-**Response:**
-```json
-{
-  "status": true
-}
-```
+Purpose:
 
-**Headers:**
-- `X-Description` (string, required): Document description for context
-
-**Parameters:**
-- `file` (file, required): PDF or TXT file to upload (max size: depends on system)
-
-**Supported Formats:**
-- PDF (.pdf)
-- Plain Text (.txt)
-
-**Status Codes:**
-- `200`: Successfully uploaded and indexed
-- `400`: Invalid file type or missing description
-- `500`: Processing error
+- Upload documents
+- Generate embeddings
+- Store vectors inside Qdrant
 
 ---
 
-## 📖 Usage Guide
-
-### 1. Prerequisites
-
-```bash
-# System Requirements
-- Python 3.9 or higher
-- MongoDB (local or cloud)
-- Qdrant vector database
-- OpenAI API key
-- Tavily API key (for web search)
-```
-
-### 2. Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/dhruvsinghal09/Adaptive-Rag.git
-cd AdaptiveRag
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
-
-### 3. Environment Configuration
-
-Create a `.env` file in the project root:
-
-```env
-# OpenAI Configuration
-OPENAI_API_KEY=your_openai_api_key_here
-
-# Tavily Search Configuration
-TAVILY_API_KEY=your_tavily_api_key_here
-
-# Qdrant Configuration
-QDRANT_URL=http://localhost:6333
-QDRANT_API_KEY=your_qdrant_api_key
-QDRANT_CODE_COLLECTION=code_documents
-QDRANT_DOCS_COLLECTION=documents
-
-# MongoDB Configuration
-MONGODB_URL=mongodb://localhost:27017
-MONGODB_DB_NAME=adaptive_rag
-```
-
-### 4. Running the Application
-
-**Start FastAPI Backend:**
-```bash
-# Terminal 1: Run FastAPI server
-python -m uvicorn src.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-**Start Streamlit Frontend:**
-```bash
-# Terminal 2: Run Streamlit app
-streamlit run streamlit_app/home.py
-```
-
-**Access the Application:**
-- Web Interface: http://localhost:8501
-- API Documentation: http://localhost:8000/docs
-- ReDoc Documentation: http://localhost:8000/redoc
-
-### 5. Example Usage
-
-**Using the Web Interface:**
-1. Navigate to http://localhost:8501
-2. Create account or login
-3. Upload documents in the sidebar
-4. Start chatting in the main chat area
-
-**Using cURL:**
-```bash
-# Upload a document
-curl -X POST http://localhost:8000/rag/documents/upload \
-  -H "X-Description: Sample document about Python" \
-  -F "file=@document.pdf"
-
-# Query the RAG system
-curl -X POST http://localhost:8000/rag/query \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "Tell me about Python",
-    "session_id": "user_123"
-  }'
-```
-
-**Using Python:**
-```python
-import requests
-
-# Query endpoint
-response = requests.post(
-    "http://localhost:8000/rag/query",
-    json={
-        "query": "What is Python?",
-        "session_id": "user_123"
-    }
-)
-print(response.json())
-```
-
----
-
-## 🔧 Configuration
-
-### Key Configuration Files
-
-#### `config/settings.py`
-```python
-# Core application settings loaded from environment
-OPENAI_API_KEY           # OpenAI API authentication
-TAVILY_API_KEY          # Web search functionality
-QDRANT_URL              # Vector database endpoint
-QDRANT_API_KEY          # Vector database authentication
-MONGODB_URL             # Chat history database
-```
-
-#### `config/prompts.yaml`
-Contains system prompts for:
-- **system_prompt**: ReAct agent system instructions
-- **classify_prompt**: Query classification logic
-- **grading_prompt**: Document relevance evaluation
-- **rewrite_prompt**: Query optimization
-- **generate_prompt**: Response generation
-
-### Query Routing Logic
-
-The system routes queries based on classification:
+### Chat Endpoint
 
 ```
-Query Classification
-├── "index" → Use retriever (indexed documents)
-├── "general" → Use general LLM (common knowledge)
-└── "search" → Use web search (real-time information)
+POST /rag/query
 ```
 
----
+Purpose:
 
-## 🧪 Testing the API
-
-### Using FastAPI Interactive Documentation
-
-1. Navigate to http://localhost:8000/docs
-2. Expand endpoint sections
-3. Click "Try it out"
-4. Enter test data
-5. Click "Execute"
-
-### Example Test Cases
-
-**Test 1: Simple Query**
-```json
-{
-  "query": "Hello, how are you?",
-  "session_id": "test_user_1"
-}
-```
-
-**Test 2: Document-Based Query**
-```json
-{
-  "query": "What topics are covered in the uploaded document?",
-  "session_id": "test_user_1"
-}
-```
-
-**Test 3: General Knowledge Query**
-```json
-{
-  "query": "What is machine learning?",
-  "session_id": "test_user_1"
-}
-```
+- Accept user query
+- Execute adaptive RAG pipeline
+- Return AI-generated response
 
 ---
 
-## 🔐 Security Considerations
+# 🔍 Key Functionalities
 
-- Store API keys in `.env` file (never commit)
-- Use environment variables for sensitive data
-- Implement rate limiting for production
-- Validate all user inputs
-- Use HTTPS in production
-- Implement authentication/authorization
-- Secure MongoDB with proper credentials
+### Intelligent Query Classification
 
----
+Automatically identifies whether the query should be answered using:
 
-## 🚀 Deployment
-
-### Local Development
-```bash
-# Run development server with auto-reload
-python -m uvicorn src.main:app --reload
-```
-
-### Production Deployment
-```bash
-# Run with production settings
-python -m uvicorn src.main:app --host 0.0.0.0 --port 8000 --workers 4
-```
-
-### Docker Support (Optional)
-Create `Dockerfile` and `docker-compose.yml` for containerized deployment.
+- Uploaded documents
+- General LLM knowledge
+- Real-time web search
 
 ---
 
-## 📊 Performance Optimization
+### Semantic Retrieval
 
-- **Document Chunking**: Configurable chunk size (1000 chars, 150 overlap)
-- **Vector Search**: Efficient similarity search with Qdrant
-- **Async Operations**: Non-blocking I/O for better throughput
-- **Caching**: Query results cached when applicable
-- **Batch Processing**: Document processing in batches
+Instead of keyword matching, the chatbot performs embedding-based semantic similarity search.
 
 ---
 
-## 🤝 Contributing
+### Query Optimization
 
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/YourFeature`)
-3. Make changes following CODE_STYLE_GUIDE.md
-4. Commit with descriptive messages (`git commit -m 'feat: Add YourFeature'`)
-5. Push to your branch (`git push origin feature/YourFeature`)
-6. Open a Pull Request
-
-### Code Quality
-- Follow PEP 8 standards
-- Add docstrings to all functions
-- Write unit tests for new features
-- Update documentation
-- Run linting: `flake8 src/`
+If retrieved information is insufficient, the system automatically rewrites the query for better retrieval performance.
 
 ---
 
-## 📚 Technology Stack
+### Response Verification
 
-| Component | Technology | Version |
-|-----------|-----------|---------|
-| **LLM Framework** | LangChain | ~0.3.27 |
-| **Workflow Orchestration** | LangGraph | ~0.5.4 |
-| **Web Framework** | FastAPI | Latest |
-| **ASGI Server** | Uvicorn | Latest |
-| **UI Framework** | Streamlit | Latest |
-| **Vector Database** | Qdrant/FAISS | Latest |
-| **Chat Database** | MongoDB/InMemory | Latest |
-| **Document Processing** | LangChain Community | ~0.3.27 |
-| **LLM Provider** | OpenAI | ~0.3.28 |
-| **Web Search** | Tavily | Latest |
-| **Async DB** | Motor | Latest |
-| **Data Validation** | Pydantic | ~2.11.7 |
+Retrieved context is evaluated before generating the final response to improve answer quality.
 
 ---
 
-## 📝 Documentation References
+# 🚀 Features
 
-- [CODE_STYLE_GUIDE.md](CODE_STYLE_GUIDE.md) - Comprehensive coding standards
-- [QUICK_REFERENCE.md](QUICK_REFERENCE.md) - Quick patterns and templates
-- [README_FORMATTING.md](README_FORMATTING.md) - Code formatting overview
-- [VERIFICATION_CHECKLIST.md](VERIFICATION_CHECKLIST.md) - QA checklist
-- [DOCUMENTATION_INDEX.md](DOCUMENTATION_INDEX.md) - Full documentation index
-
----
-
-## ❓ FAQ
-
-**Q: How do I upload multiple documents?**  
-A: Upload one document at a time through the Streamlit interface. Each upload creates a new indexed collection.
-
-**Q: What's the maximum file size?**  
-A: Limited by system memory and Qdrant storage. Typical limit is 100MB per file.
-
-**Q: Can I use different LLM providers?**  
-A: Currently configured for OpenAI. You can modify `src/llms/openai.py` to use other providers.
-
-**Q: How is conversation history stored?**  
-A: MongoDB stores all chat messages with timestamps and session IDs for full context retention.
-
-**Q: Can I run this without web search?**  
-A: Yes, remove Tavily dependency. Queries will use index or general LLM only.
+- Adaptive RAG
+- Agentic AI Workflow
+- Document Upload
+- PDF Processing
+- Semantic Search
+- Query Rewriting
+- Response Verification
+- Chat History
+- FastAPI Backend
+- Streamlit Frontend
+- REST API
+- Vector Database Integration
+- Multi-Agent Pipeline
+- Context-Aware Responses
 
 ---
 
-## 💬 Support & Contact
+# 💼 Skills Demonstrated
 
-For issues, questions, or suggestions:
-- Open an [Issue](https://github.com/dhruvsinghal09/Adaptive-Rag/issues)
-- Check existing documentation
-- Review the code comments
-
----
-
-## 🙏 Acknowledgments
-
-- Built with LangChain and LangGraph
-- Vector search powered by Qdrant
-- LLM capabilities by OpenAI
-- Web search by Tavily
-- UI powered by Streamlit
-- Thanks to the open-source community
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## 👤 Author
-
-**Dhruv Singhal**
-- GitHub: [@dhruvsinghal09](https://github.com/dhruvsinghal09)
-- Project: [Adaptive RAG](https://github.com/dhruvsinghal09/Adaptive-Rag)
-
----
-
-## 📈 Project Status
-
-- ✅ Core RAG pipeline implemented
-- ✅ Document upload and indexing
-- ✅ Query routing (index/general/search)
-- ✅ MongoDB chat history
-- ✅ Streamlit web interface
-- ✅ Code formatted and documented
-- 🚀 Production ready
-
----
-
-## 🗺️ Roadmap
-
-- [ ] Enhanced context management
-- [ ] Multi-language support
-- [ ] Performance benchmarks
-- [ ] Extended LLM provider support
-- [ ] Advanced authentication
-- [ ] Real-time collaboration
-- [ ] Analytics dashboard
-- [ ] Cost optimization
-
----
-
-**Last Updated**: March 5, 2026  
-**Status**: ✅ Production Ready  
-**Documentation**: ✅ Comprehensive
+- Generative AI
+- Retrieval-Augmented Generation (RAG)
+- Agentic AI
+- Large Language Models
+- LangChain
+- LangGraph
+- Prompt Engineering
+- Vector Databases
+- Semantic Search
+- API Development
+- Backend Development
+- FastAPI
+- Streamlit
+- MongoDB
+- Qdrant
+- OpenAI API Integration
